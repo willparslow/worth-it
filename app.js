@@ -64,6 +64,7 @@ const UI = {
   bin: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   left: '<path d="M15 5l-7 7 7 7"/>',
   right: '<path d="M9 5l7 7-7 7"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
   coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.6 0-2.7.9-2.7 2s1 1.6 2.7 2c1.7.4 2.7 1 2.7 2.1s-1.2 1.9-2.7 1.9c-1.2 0-2.1-.4-2.6-1.3M12 6.5V8M12 16v1.5"/>',
 };
 const svg = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
@@ -759,7 +760,7 @@ function sheetHTML() {
     body = `<h2 id="sheet-h">${esc(s.title)}</h2><p class="lead">${esc(s.text)}</p>
       <div class="row"><button type="button" class="btn" data-action="close-sheet">Cancel</button><button type="button" class="btn dark" data-action="confirm-ok">${esc(s.ok)}</button></div>`;
   }
-  return `<div class="scrim${s.enter ? ' enter' : ''}" data-action="close-sheet"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheet-h" data-action="noop"><div class="grab"></div>${body}</div></div>`;
+  return `<div class="scrim${s.enter ? ' enter' : ''}" data-action="close-sheet"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheet-h" data-action="noop"><div class="sheet-top"><span class="grab"></span><button type="button" class="sheet-x" data-action="close-sheet" aria-label="Close">${svg(UI.close)}</button></div>${body}</div></div>`;
 }
 function openSheet(s) { s.enter = !ui.sheet; ui.sheet = s; sheetEl.innerHTML = sheetHTML(); ui.sheet && (ui.sheet.enter = false); }
 function refreshSheet() { const top = sheetEl.querySelector('.panel')?.scrollTop; sheetEl.innerHTML = sheetHTML(); if (top) sheetEl.querySelector('.panel').scrollTop = top; }
@@ -1047,6 +1048,25 @@ async function joinWith(code) {
     render();
   }
 }
+
+/* Swipe a sheet down to close it (only from the top, so scrolling inside still works) */
+let drag = null;
+sheetEl.addEventListener('touchstart', (e) => {
+  const panel = e.target.closest('.panel');
+  if (!panel || panel.scrollTop > 0 || e.target.closest('input, select')) { drag = null; return; }
+  drag = { panel, y: e.touches[0].clientY, dy: 0 };
+}, { passive: true });
+sheetEl.addEventListener('touchmove', (e) => {
+  if (!drag) return;
+  drag.dy = e.touches[0].clientY - drag.y;
+  if (drag.dy > 0 && drag.panel.scrollTop <= 0) { drag.panel.style.transition = 'none'; drag.panel.style.transform = `translateY(${drag.dy}px)`; }
+}, { passive: true });
+sheetEl.addEventListener('touchend', () => {
+  if (!drag) return;
+  const { panel, dy } = drag; drag = null;
+  if (dy > 110) { panel.style.transition = 'transform 0.2s ease-in'; panel.style.transform = 'translateY(100%)'; setTimeout(closeSheet, 180); }
+  else { panel.style.transition = 'transform 0.2s ease-out'; panel.style.transform = ''; }
+});
 
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-action]');
