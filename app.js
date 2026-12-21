@@ -11,6 +11,8 @@ const { firebaseConfig, FIREBASE_VERSION } = cfg;
  *  mode: saved on this phone only.
  * ------------------------------------------------------------------ */
 
+// Keep in step with VERSION in sw.js, so the Me tab shows which version this phone is running
+const APP_VERSION = 3;
 const DEL = Symbol('delete');
 const app = document.getElementById('app');
 const tabbar = document.getElementById('tabbar');
@@ -698,9 +700,10 @@ function meView() {
       <button type="button" data-action="rename">Your name <span class="tag muted">${esc(S.name)}</span></button>
       <button type="button" data-action="sound" role="switch" aria-checked="${ui.sound}">Sounds and buzz <span class="switch" aria-hidden="true" aria-checked="${ui.sound}"></span></button>
       <button type="button" data-action="backup">Download a backup</button>
+      <button type="button" data-action="check-update">Check for updates <span class="tag muted">v${APP_VERSION}</span></button>
       <button type="button" data-action="sign-out">Sign out</button>
     </section>
-    <p class="foot">${store.kind === 'demo' ? 'Demo mode: saved on this phone only' : `Signed in as ${esc(me?.email || '')}`}</p>
+    <p class="foot">Worth It v${APP_VERSION} · ${store.kind === 'demo' ? 'Demo mode: saved on this phone only' : `Signed in as ${esc(me?.email || '')}`}</p>
   </main>`;
 }
 
@@ -1005,6 +1008,18 @@ const actions = {
     await joinWith(code);
   },
   reload() { location.reload(); },
+  async 'check-update'(el) {
+    const reg = await navigator.serviceWorker?.getRegistration().catch(() => null);
+    if (!reg) return toast('Updates aren’t available in this browser');
+    if (!navigator.onLine) return toast('You’ll need signal to check for updates');
+    el.disabled = true; toast('Checking…');
+    try {
+      await reg.update();
+      if (reg.installing || reg.waiting) toast('Downloading the new version…', 4000);
+      else toast(`You’re on the latest version (v${APP_VERSION})`);
+    } catch { toast('Couldn’t check just now. Try again with signal.'); }
+    finally { el.disabled = false; }
+  },
 };
 
 async function shareInvite(code) {

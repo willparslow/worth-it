@@ -81,4 +81,4 @@ Every session gets confetti, a cheer and a fresh line of praise. It gets bigger 
 Everything still works and is saved on the phone. The badge at the top shows **Offline · saved on phone**, and **Synced ✓** once it has caught up. Making an invite, or joining with one, needs signal.
 
 ### Updating the app later
-If the app files change, upload them to GitHub and change `VERSION` at the top of `sw.js` (e.g. `worth-it-v1` → `worth-it-v2`). Phones pick up the new version the next time the app is opened with signal, and show an **Update ready** banner.
+If the app files change, upload them to GitHub and change `VERSION` at the top of `sw.js` (e.g. `worth-it-v3` → `worth-it-v4`) and `APP_VERSION` at the top of `app.js` to the same number. Phones pick up the new version the next time the app is opened with signal, and show an **Update ready** banner. Sometimes the update arrives quietly instead: **Me → Check for updates** shows which version you're on.

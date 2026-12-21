@@ -1,7 +1,8 @@
 // Service worker: keeps the app itself available with no signal.
 // Your data's offline storage is handled separately by Firebase.
-// Bump VERSION whenever you change the app files so phones pick up the update.
-const VERSION = 'worth-it-v2';
+// Bump VERSION whenever you change the app files so phones pick up the update,
+// and APP_VERSION at the top of app.js to the same number.
+const VERSION = 'worth-it-v3';
 const SHELL = [
   './', './index.html', './app.js', './styles.css', './firebase-config.js', './manifest.webmanifest',
   './fonts/baloo2-latin.woff2', './fonts/nunito-latin.woff2',
